@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>dialog-service</artifactId>
+	<artifactId>social-network-dialog</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>dialog-service</name>
 	<description>Demo project for Spring Boot</description>

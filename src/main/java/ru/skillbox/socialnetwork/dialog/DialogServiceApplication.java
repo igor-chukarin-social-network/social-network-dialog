@@ -1,4 +1,4 @@
-package com.example.dialog_service;
+package ru.skillbox.socialnetwork.dialog;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

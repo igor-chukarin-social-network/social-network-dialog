@@ -1,4 +1,4 @@
-package com.example.dialog_service;
+package ru.skillbox.dialog_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

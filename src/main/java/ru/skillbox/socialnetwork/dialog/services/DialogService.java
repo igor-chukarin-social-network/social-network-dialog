@@ -7,6 +7,7 @@ import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class DialogService {
@@ -19,11 +20,17 @@ public class DialogService {
         this.messageService = messageService;
     }
 
-    public GetDialogsRs getDialogs() {
+    public GetDialogsRs getDialogs(Integer page, Integer size, List<String> sort) {
         List<Dialog> dialogs = dialogRepository.findAll();
         List<DialogDto> dialogDtos = dialogs.stream().map(this::toDto).toList();
         GetDialogsRs response = new GetDialogsRs();
-
+        response.setError(null);
+        response.setErrorDescription(null);
+        response.setTimestamp((int) System.currentTimeMillis() / 1000);
+        response.setTotal(dialogs.size());
+        response.setOffset(page);
+        response.setPerPage(size);
+        response.setId(UUID.randomUUID());
         response.setContent(dialogDtos);
         return response;
     }

@@ -6,6 +6,9 @@ import ru.skillbox.socialnetwork.dialog.model.Dialog;
 import ru.skillbox.socialnetwork.dialog.model.Message;
 import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
 import ru.skillbox.socialnetwork.dialog.repositories.MessageRepository;
+import ru.skillbox.socialnetwork.dialog.responses.GetMessagesRs;
+
+import java.util.List;
 
 @Service
 public class MessageService {
@@ -16,6 +19,14 @@ public class MessageService {
     public MessageService(MessageRepository messageRepository, DialogRepository dialogRepository) {
         this.messageRepository = messageRepository;
         this.dialogRepository = dialogRepository;
+    }
+
+    public GetMessagesRs getMessages() {
+        List<Message> messages = messageRepository.findAll();
+        List<MessageDto> messageDtos = messages.stream().map(this::toDto).toList();
+        GetMessagesRs response = new GetMessagesRs();
+        response.setContent(messageDtos);
+        return response;
     }
 
     public MessageDto toDto(Message message) {

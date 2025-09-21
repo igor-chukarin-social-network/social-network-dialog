@@ -1,9 +1,11 @@
 package ru.skillbox.socialnetwork.dialog.responses;
 
+import lombok.Data;
 import ru.skillbox.socialnetwork.dialog.dtos.MessageDto;
 
 import java.util.List;
 
+@Data
 public class GetMessagesRs {
     String error;
     String errorDescription;

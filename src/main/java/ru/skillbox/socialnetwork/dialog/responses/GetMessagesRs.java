@@ -2,6 +2,8 @@ package ru.skillbox.socialnetwork.dialog.responses;
 
 import ru.skillbox.socialnetwork.dialog.dtos.MessageDto;
 
+import java.util.List;
+
 public class GetMessagesRs {
     String error;
     String errorDescription;
@@ -11,5 +13,5 @@ public class GetMessagesRs {
     Integer perPage;
     Integer offset;
     Integer unreadCount;
-    MessageDto[] content;
+    List<MessageDto> content;
 }

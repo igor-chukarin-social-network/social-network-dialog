@@ -1,10 +1,12 @@
 package ru.skillbox.socialnetwork.dialog.dtos;
 
+import lombok.Data;
 import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Data
 public class MessageDto {
     UUID id;
     UUID dialogId;

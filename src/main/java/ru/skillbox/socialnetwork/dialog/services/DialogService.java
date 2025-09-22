@@ -6,9 +6,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.dialog.dtos.DialogDto;
+import ru.skillbox.socialnetwork.dialog.dtos.UnreadCountDto;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
 import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
+import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +45,20 @@ public class DialogService {
         response.setPerPage(size);
         response.setId(UUID.randomUUID());
         response.setContent(dialogDtos);
+        return response;
+    }
+
+    public UnreadCountRs getUnreadCount() {
+        UnreadCountRs response = new UnreadCountRs();
+        response.setError(null);
+        response.setTimestamp((int) System.currentTimeMillis() / 1000);
+
+        UnreadCountDto data = new UnreadCountDto();
+        data.setCount((int) dialogRepository.countByUnreadCountGreaterThan(0));
+        response.setData(data);
+
+        response.setData(null);
+        response.setErrorDescription(null);
         return response;
     }
 

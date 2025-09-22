@@ -6,4 +6,6 @@ import ru.skillbox.socialnetwork.dialog.model.Dialog;
 import java.util.UUID;
 
 public interface DialogRepository extends JpaRepository<Dialog, UUID> {
+
+    long countByUnreadCountGreaterThan(int unreadCount);
 }

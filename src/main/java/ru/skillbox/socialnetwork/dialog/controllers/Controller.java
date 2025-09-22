@@ -39,7 +39,7 @@ public class Controller {
 
     @GetMapping("/api/v1/dialogs/unread")
     public ResponseEntity<UnreadCountRs> unread() {
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(dialogService.getUnreadCount());
     }
 
     @GetMapping("/api/v1/dialogs/recipientId/{recipientId}")

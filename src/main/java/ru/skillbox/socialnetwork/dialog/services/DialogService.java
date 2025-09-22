@@ -1,5 +1,9 @@
 package ru.skillbox.socialnetwork.dialog.services;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.dialog.dtos.DialogDto;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
@@ -21,18 +25,42 @@ public class DialogService {
     }
 
     public GetDialogsRs getDialogs(Integer page, Integer size, List<String> sort) {
-        List<Dialog> dialogs = dialogRepository.findAll();
-        List<DialogDto> dialogDtos = dialogs.stream().map(this::toDto).toList();
+
+        Sort sortSpec = parseSort(sort);
+
+        Pageable pageable = PageRequest.of(page, size, sortSpec);
+
+        Page<Dialog> dialogsPage = dialogRepository.findAll(pageable);
+
+        List<DialogDto> dialogDtos = dialogsPage.stream().map(this::toDto).toList();
+
         GetDialogsRs response = new GetDialogsRs();
         response.setError(null);
         response.setErrorDescription(null);
         response.setTimestamp((int) System.currentTimeMillis() / 1000);
-        response.setTotal(dialogs.size());
+        response.setTotal((int) dialogsPage.getTotalElements());
         response.setOffset(page);
         response.setPerPage(size);
         response.setId(UUID.randomUUID());
         response.setContent(dialogDtos);
         return response;
+    }
+
+    private Sort parseSort(List<String> sort) {
+        if (sort == null || sort.isEmpty()) {
+            return Sort.by("id").ascending();
+        }
+
+        List<Sort.Order> orders = sort.stream().map(s -> {
+            String[] parts = s.split(",");
+            String property = parts[0];
+            Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
+                    ? Sort.Direction.DESC
+                    : Sort.Direction.ASC;
+            return new Sort.Order(direction, property);
+        }).toList();
+
+        return Sort.by(orders);
     }
 
     public DialogDto toDto(Dialog dialog) {

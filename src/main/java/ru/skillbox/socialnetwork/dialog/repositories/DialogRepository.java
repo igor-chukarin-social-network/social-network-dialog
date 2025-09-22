@@ -1,0 +1,9 @@
+package ru.skillbox.socialnetwork.dialog.repositories;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import ru.skillbox.socialnetwork.dialog.model.Dialog;
+
+import java.util.UUID;
+
+public interface DialogRepository extends JpaRepository<Dialog, UUID> {
+}

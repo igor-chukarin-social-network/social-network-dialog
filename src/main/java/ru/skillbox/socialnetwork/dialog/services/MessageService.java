@@ -22,11 +22,7 @@ public class MessageService {
     }
 
     public GetMessagesRs getMessages() {
-        List<Message> messages = messageRepository.findAll();
-        List<MessageDto> messageDtos = messages.stream().map(this::toDto).toList();
-        GetMessagesRs response = new GetMessagesRs();
-        response.setContent(messageDtos);
-        return response;
+        return null; //TODO
     }
 
     public MessageDto toDto(Message message) {

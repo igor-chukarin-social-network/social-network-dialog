@@ -2,9 +2,7 @@ package ru.skillbox.socialnetwork.dialog.controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
-import ru.skillbox.socialnetwork.dialog.responses.GetMessagesRs;
-import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
+import ru.skillbox.socialnetwork.dialog.responses.*;
 import ru.skillbox.socialnetwork.dialog.services.DialogService;
 import ru.skillbox.socialnetwork.dialog.services.MessageService;
 
@@ -23,9 +21,8 @@ public class Controller {
     }
 
     @PutMapping("/api/v1/dialogs/{dialogId}")
-    public ResponseEntity updateDialog(@PathVariable UUID dialogId) {
-        System.out.println("updateDialog");
-        return ResponseEntity.ok().build();
+    public ResponseEntity<UpdateDialogRs> updateDialog(@PathVariable UUID dialogId) {
+        return ResponseEntity.ok(dialogService.updateDialog(dialogId));
     }
 
     @GetMapping("/api/v1/dialogs")
@@ -38,13 +35,13 @@ public class Controller {
     }
 
     @GetMapping("/api/v1/dialogs/unread")
-    public ResponseEntity<UnreadCountRs> unread() {
+    public ResponseEntity<UnreadCountRs> getUnread() {
         return ResponseEntity.ok(dialogService.getUnreadCount());
     }
 
     @GetMapping("/api/v1/dialogs/recipientId/{recipientId}")
-    public ResponseEntity getDialogByRecipientId(@PathVariable UUID recipientId) {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<GetDialogRs> getDialogByRecipientId(@PathVariable UUID recipientId) {
+        return ResponseEntity.ok(dialogService.getDialogByRecipientId(recipientId));
     }
 
     @GetMapping("/api/v1/dialogs/messages")

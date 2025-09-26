@@ -1,0 +1,81 @@
+package ru.skillbox.socialnetwork.dialog.config;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.client.RestTemplate;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private final RestTemplate restTemplate;
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public JwtAuthFilter(RestTemplateBuilder builder) {
+        this.restTemplate = builder.build();
+    }
+
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
+
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = authHeader.substring(7);
+        Boolean isValid = restTemplate.postForObject(
+                "http://auth-service:8080/api/v1/validate",
+                Map.of("token", token),
+                Boolean.class
+        );
+
+        if (!Boolean.TRUE.equals(isValid)) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
+            return;
+        }
+
+        Map<String, Object> payload = decodePayload(token);
+        UUID userId = UUID.fromString((String) payload.get("userId"));
+        CustomUserPrincipal principal = new CustomUserPrincipal(userId);
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(principal, null, null);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        filterChain.doFilter(request, response);
+    }
+
+
+    private Map<String, Object> decodePayload(String token) {
+        String[] parts = token.split("\\.");
+        if (parts.length < 2) throw new IllegalArgumentException("Invalid JWT");
+
+        String payloadJson = new String(
+                Base64.getUrlDecoder().decode(parts[1]),
+                StandardCharsets.UTF_8
+        );
+
+        try {
+            return mapper.readValue(payloadJson, new TypeReference<>() {});
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to parse JWT payload", e);
+        }
+    }
+}
+

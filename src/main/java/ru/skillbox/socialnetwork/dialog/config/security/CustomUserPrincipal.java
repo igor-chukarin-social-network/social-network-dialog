@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.dialog.config;
+package ru.skillbox.socialnetwork.dialog.config.security;
 
 import lombok.Data;
 import org.springframework.security.core.GrantedAuthority;

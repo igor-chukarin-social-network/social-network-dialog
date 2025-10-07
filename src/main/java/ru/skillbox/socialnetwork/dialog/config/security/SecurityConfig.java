@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.dialog.config;
+package ru.skillbox.socialnetwork.dialog.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

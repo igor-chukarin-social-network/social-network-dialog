@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.dialog.config;
+package ru.skillbox.socialnetwork.dialog.config.security;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;

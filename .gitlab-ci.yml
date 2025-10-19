@@ -2,7 +2,7 @@ stages:
     - build
 
 variables:
-    DOCKER_IMAGE: dialog-service-image
+    DOCKER_IMAGE: igorchukarin/dialog-service-image
 
 build_image:
     stage: build

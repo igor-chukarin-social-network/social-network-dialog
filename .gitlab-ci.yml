@@ -7,10 +7,6 @@ variables:
 
 
 build_image:
-    cache:
-        key: maven
-        paths:
-            - .m2/repository
     stage: build
     script:
         - mvn clean package -DskipTests

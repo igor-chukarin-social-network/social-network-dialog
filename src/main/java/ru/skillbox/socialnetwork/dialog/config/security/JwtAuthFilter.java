@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,18 +35,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader("authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = authHeader.substring(7);
-        Boolean isValid = restTemplate.postForObject(
-                "http://auth-service:8080/api/v1/validate",
-                Map.of("token", token),
-                Boolean.class
-        );
+        String url = UriComponentsBuilder
+                .fromHttpUrl("http://localhost:8081/api/v1/auth/validate")
+                .queryParam("token", token)
+                .toUriString();
+        Boolean isValid = restTemplate.getForObject(url, Boolean.class);
 
         if (!Boolean.TRUE.equals(isValid)) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
@@ -53,7 +54,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         Map<String, Object> payload = decodePayload(token);
-        UUID userId = UUID.fromString((String) payload.get("userId"));
+        UUID userId = UUID.fromString((String) payload.get("sub"));
         CustomUserPrincipal principal = new CustomUserPrincipal(userId);
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(principal, null, null);

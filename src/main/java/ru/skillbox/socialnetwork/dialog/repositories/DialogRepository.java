@@ -1,5 +1,7 @@
 package ru.skillbox.socialnetwork.dialog.repositories;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
 
@@ -10,5 +12,8 @@ public interface DialogRepository extends JpaRepository<Dialog, UUID> {
 
     long countByUnreadCountGreaterThan(int unreadCount);
 
-    Optional<Dialog> findByConversationPartner1OrConversationPartner2(UUID partner1, UUID partner2);
+    Page<Dialog> findByConversationPartner1OrConversationPartner2(
+            UUID partner1,
+            UUID partner2,
+            Pageable pageable);
 }

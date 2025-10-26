@@ -4,10 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import ru.skillbox.socialnetwork.dialog.config.security.CustomUserPrincipal;
+import ru.skillbox.socialnetwork.dialog.config.security.SecurityService;
 import ru.skillbox.socialnetwork.dialog.dtos.DialogDto;
 import ru.skillbox.socialnetwork.dialog.dtos.UnreadCountDto;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
@@ -16,6 +14,7 @@ import ru.skillbox.socialnetwork.dialog.responses.GetDialogRs;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
 import ru.skillbox.socialnetwork.dialog.responses.UpdateDialogRs;
+import ru.skillbox.socialnetwork.utils.SortUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,10 +25,12 @@ public class DialogService {
 
     private final DialogRepository dialogRepository;
     private final MessageService messageService;
+    private final SecurityService securityService;
 
-    public DialogService(DialogRepository dialogRepository, MessageService messageService) {
+    public DialogService(DialogRepository dialogRepository, MessageService messageService, SecurityService securityService) {
         this.dialogRepository = dialogRepository;
         this.messageService = messageService;
+        this.securityService = securityService;
     }
 
 
@@ -39,9 +40,9 @@ public class DialogService {
 
 
     public GetDialogsRs getDialogs(Integer page, Integer size, List<String> sort) {
-        UUID currentUserId = getCurrentUserId();
+        UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
-        Sort sortSpec = parseSort(sort);
+        Sort sortSpec = SortUtils.parseSort(sort);
 
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
@@ -79,7 +80,7 @@ public class DialogService {
 
 
     public GetDialogRs getDialogByRecipientId(UUID recipientId) {
-        UUID currentUserId = getCurrentUserId();
+        UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
         Optional<Dialog> dialogOpt = dialogRepository
                 .findByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
@@ -103,24 +104,6 @@ public class DialogService {
     }
 
 
-    private Sort parseSort(List<String> sort) {
-        if (sort == null || sort.isEmpty()) {
-            return Sort.by("id").ascending();
-        }
-
-        List<Sort.Order> orders = sort.stream().map(s -> {
-            String[] parts = s.split(",");
-            String property = parts[0];
-            Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
-                    ? Sort.Direction.DESC
-                    : Sort.Direction.ASC;
-            return new Sort.Order(direction, property);
-        }).toList();
-
-        return Sort.by(orders);
-    }
-
-
     public DialogDto toDto(Dialog dialog) {
         DialogDto dto = new DialogDto();
         dto.setId(dialog.getId());
@@ -131,7 +114,7 @@ public class DialogService {
         if (dialog.getLastMessage() != null) {
             dto.setLastMessage(messageService.toDto(dialog.getLastMessage()));
         } else {
-            dto.setLastMessage(null); // или можно не ставить вовсе
+            dto.setLastMessage(null);
         }
         return dto;
     }
@@ -145,22 +128,5 @@ public class DialogService {
         dialog.setConversationPartner2(dto.getConversationPartner2());
         dialog.setLastMessage(messageService.toEntity(dto.getLastMessage()));
         return dialog;
-    }
-
-
-    private UUID getCurrentUserId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new RuntimeException("Пользователь не аутентифицирован");
-        }
-
-        Object principal = authentication.getPrincipal();
-
-        if (principal instanceof CustomUserPrincipal) {
-            return ((CustomUserPrincipal) principal).getUserId();
-        } else {
-            throw new RuntimeException("Неверный тип principal");
-        }
     }
 }

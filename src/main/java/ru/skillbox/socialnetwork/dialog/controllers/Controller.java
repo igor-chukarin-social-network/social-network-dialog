@@ -51,6 +51,6 @@ public class Controller {
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) List<String> sort
     ) {
-        return ResponseEntity.ok(messageService.getMessages());
+        return ResponseEntity.ok(messageService.getMessages(recipientId, page, size, sort));
     }
 }

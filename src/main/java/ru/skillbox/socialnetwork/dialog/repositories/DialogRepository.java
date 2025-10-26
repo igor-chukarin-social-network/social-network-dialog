@@ -16,4 +16,10 @@ public interface DialogRepository extends JpaRepository<Dialog, UUID> {
             UUID partner1,
             UUID partner2,
             Pageable pageable);
+
+    Optional<Dialog> findByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
+            UUID partner1, UUID partner2,
+            UUID partner2Alt, UUID partner1Alt
+    );
+
 }

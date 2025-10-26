@@ -28,8 +28,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Value("${authentication.service.validation.url}")
     private String authenticationServiceValidationUrl;
 
-    public JwtAuthFilter(RestTemplateBuilder builder) {
-        this.restTemplate = builder.build();
+    public JwtAuthFilter(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
     }
 
 

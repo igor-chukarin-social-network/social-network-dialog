@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +24,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final RestTemplate restTemplate;
     private final ObjectMapper mapper = new ObjectMapper();
+
+    @Value("${authentication.service.validation.url}")
+    private String authenticationServiceValidationUrl;
 
     public JwtAuthFilter(RestTemplateBuilder builder) {
         this.restTemplate = builder.build();
@@ -43,7 +47,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
         String url = UriComponentsBuilder
-                .fromHttpUrl("http://localhost:8081/api/v1/auth/validate")
+                .fromHttpUrl(authenticationServiceValidationUrl)
                 .queryParam("token", token)
                 .toUriString();
         Boolean isValid = restTemplate.getForObject(url, Boolean.class);

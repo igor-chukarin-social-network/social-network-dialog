@@ -65,15 +65,12 @@ public class DialogService {
 
 
     public UnreadCountRs getUnreadCount() {
+        UnreadCountDto data = new UnreadCountDto();
+        data.setCount((int) dialogRepository.countByUnreadCountGreaterThan(0));
         UnreadCountRs response = new UnreadCountRs();
         response.setError(null);
         response.setTimestamp((int) System.currentTimeMillis() / 1000);
-
-        UnreadCountDto data = new UnreadCountDto();
-        data.setCount((int) dialogRepository.countByUnreadCountGreaterThan(0));
         response.setData(data);
-
-        response.setData(null);
         response.setErrorDescription(null);
         return response;
     }

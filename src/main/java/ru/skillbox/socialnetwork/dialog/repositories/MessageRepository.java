@@ -3,6 +3,7 @@ package ru.skillbox.socialnetwork.dialog.repositories;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
 import ru.skillbox.socialnetwork.dialog.model.Message;
 
@@ -17,4 +18,6 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
             UUID partner2Alt, UUID partner1Alt,
             Pageable pageable
     );
+
+    List<Message> findAllByDialog_IdAndReadStatus(UUID dialogId, ReadStatus readStatus);
 }

@@ -22,7 +22,7 @@ public class DialogController {
 
     @PutMapping("/api/v1/dialogs/{dialogId}")
     public ResponseEntity<UpdateDialogRs> updateDialog(@PathVariable UUID dialogId) {
-        return ResponseEntity.ok(dialogService.updateDialog(dialogId));
+        return ResponseEntity.ok(dialogService.markDialogRead(dialogId));
     }
 
     @GetMapping("/api/v1/dialogs")

@@ -8,8 +8,12 @@ import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.dialog.config.security.SecurityService;
 import ru.skillbox.socialnetwork.dialog.dtos.DialogDto;
 import ru.skillbox.socialnetwork.dialog.dtos.UnreadCountDto;
+import ru.skillbox.socialnetwork.dialog.dtos.UpdateDialogDto;
+import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
 import ru.skillbox.socialnetwork.dialog.model.Dialog;
+import ru.skillbox.socialnetwork.dialog.model.Message;
 import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
+import ru.skillbox.socialnetwork.dialog.repositories.MessageRepository;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogRs;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
@@ -23,19 +27,32 @@ import java.util.UUID;
 @Service
 public class DialogService {
 
-    private final DialogRepository dialogRepository;
-    private final MessageService messageService;
     private final SecurityService securityService;
+    private final DialogRepository dialogRepository;
+    private final MessageRepository messageRepository;
+    private final MessageService messageService;
 
-    public DialogService(DialogRepository dialogRepository, MessageService messageService, SecurityService securityService) {
+    public DialogService(DialogRepository dialogRepository, MessageService messageService, SecurityService securityService, MessageRepository messageRepository) {
         this.dialogRepository = dialogRepository;
         this.messageService = messageService;
         this.securityService = securityService;
+        this.messageRepository = messageRepository;
     }
 
 
-    public UpdateDialogRs updateDialog(UUID dialogId) {
-        return null; //TODO
+    public UpdateDialogRs markDialogRead(UUID dialogId) {
+        List<Message> messagesToBeMarkedRead = messageRepository.findAllByDialog_IdAndReadStatus(dialogId, ReadStatus.SENT);
+        messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
+        messageRepository.saveAll(messagesToBeMarkedRead);
+
+        UpdateDialogDto updateDialogDto = new UpdateDialogDto();
+        updateDialogDto.setMessage("Dialog marked as read");
+        UpdateDialogRs updateDialogRs = new UpdateDialogRs();
+        updateDialogRs.setError(null);
+        updateDialogRs.setTimestamp((int) System.currentTimeMillis() / 1000);
+        updateDialogRs.setData(updateDialogDto);
+        updateDialogRs.setErrorDescription(null);
+        return null;
     }
 
 

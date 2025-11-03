@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-public class Controller {
+public class DialogController {
 
     private final DialogService dialogService;
     private final MessageService messageService;
 
-    public Controller(DialogService dialogService, MessageService messageService) {
+    public DialogController(DialogService dialogService, MessageService messageService) {
         this.dialogService = dialogService;
         this.messageService = messageService;
     }

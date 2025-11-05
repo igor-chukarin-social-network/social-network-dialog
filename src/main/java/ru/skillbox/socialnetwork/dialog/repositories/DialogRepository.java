@@ -23,4 +23,10 @@ public interface DialogRepository extends JpaRepository<Dialog, UUID> {
             UUID partner2Alt, UUID partner1Alt
     );
 
+    Long countByConversationPartner1OrConversationPartner2AndUnreadCountGreaterThan(
+            UUID partner1,
+            UUID partner2,
+            int unreadCount
+    );
+
 }

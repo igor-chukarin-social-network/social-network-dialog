@@ -18,6 +18,8 @@ import ru.skillbox.socialnetwork.dialog.responses.GetDialogRs;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
 import ru.skillbox.socialnetwork.dialog.responses.UpdateDialogRs;
+import ru.skillbox.socialnetwork.exception.DialogAccessDeniedException;
+import ru.skillbox.socialnetwork.exception.DialogNotFoundException;
 import ru.skillbox.socialnetwork.utils.SortUtils;
 
 import java.util.List;
@@ -41,18 +43,31 @@ public class DialogService {
 
 
     public UpdateDialogRs markDialogRead(UUID dialogId) {
+        Dialog dialog = dialogRepository.findById(dialogId)
+                .orElseThrow(() -> new DialogNotFoundException(dialogId));
+        UUID currentUserId = securityService.getCurrentUserIdOrThrow();
+        if (!dialog.getConversationPartner1().equals(currentUserId) &&
+            !dialog.getConversationPartner2().equals(currentUserId)) {
+            throw new DialogAccessDeniedException(dialogId, currentUserId);
+        }
+
         List<Message> messagesToBeMarkedRead = messageRepository.findAllByDialog_IdAndReadStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
-        messageRepository.saveAll(messagesToBeMarkedRead);
+        if (!messagesToBeMarkedRead.isEmpty()) {
+            messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
+            messageRepository.saveAll(messagesToBeMarkedRead);
+            dialog.setUnreadCount(0);
+            dialogRepository.save(dialog);
+        }
 
-        UpdateDialogDto updateDialogDto = new UpdateDialogDto();
-        updateDialogDto.setMessage("Dialog marked as read");
         UpdateDialogRs updateDialogRs = new UpdateDialogRs();
+        UpdateDialogDto updateDialogDto = new UpdateDialogDto();
+        updateDialogDto.setMessage("Messages marked as read");
+        updateDialogRs.setData(updateDialogDto);
         updateDialogRs.setError(null);
         updateDialogRs.setTimestamp((int) System.currentTimeMillis() / 1000);
-        updateDialogRs.setData(updateDialogDto);
         updateDialogRs.setErrorDescription(null);
-        return null;
+        return updateDialogRs;
     }
 
 
@@ -60,9 +75,7 @@ public class DialogService {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
         Sort sortSpec = SortUtils.parseSort(sort);
-
         Pageable pageable = PageRequest.of(page, size, sortSpec);
-
         Page<Dialog> dialogsPage = dialogRepository.
                 findByConversationPartner1OrConversationPartner2(currentUserId, currentUserId, pageable);
 
@@ -82,8 +95,14 @@ public class DialogService {
 
 
     public UnreadCountRs getUnreadCount() {
+        UUID currentUserId = securityService.getCurrentUserIdOrThrow();
+        long countLong = dialogRepository
+                .countByConversationPartner1OrConversationPartner2AndUnreadCountGreaterThan(currentUserId, currentUserId, 0);
+
+        int count = countLong > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) countLong;
+
         UnreadCountDto data = new UnreadCountDto();
-        data.setCount((int) dialogRepository.countByUnreadCountGreaterThan(0));
+        data.setCount(count);
         UnreadCountRs response = new UnreadCountRs();
         response.setError(null);
         response.setTimestamp((int) System.currentTimeMillis() / 1000);
@@ -96,17 +115,13 @@ public class DialogService {
     public GetDialogRs getDialogByRecipientId(UUID recipientId) {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
-        Optional<Dialog> dialogOpt = dialogRepository
+        Dialog dialog = dialogRepository
                 .findByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
                         currentUserId, recipientId,
                         recipientId, currentUserId
-                );
+                ).orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
 
-        DialogDto dialogDto = dialogOpt.map(this::toDto).orElse(null);
-
-        if (dialogDto == null) {
-            return new GetDialogRs();
-        }
+        DialogDto dialogDto = toDto(dialog);
 
         GetDialogRs response = new GetDialogRs();
         response.setId(UUID.randomUUID());

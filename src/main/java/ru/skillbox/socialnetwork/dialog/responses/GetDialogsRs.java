@@ -8,12 +8,12 @@ import java.util.UUID;
 
 @Data
 public class GetDialogsRs {
-    String error; // что это?
+    String error;
     String errorDescription;
-    Integer timestamp; // timestamp чего?
-    Integer total; // количество диалогов?
-    Integer offset; // что за оффсет?
-    Integer perPage; // что за perPage?
-    UUID id; // id чего?
+    Integer timestamp;
+    Integer total;
+    Integer offset;
+    Integer perPage;
+    UUID id;
     List<DialogDto> content;
 }

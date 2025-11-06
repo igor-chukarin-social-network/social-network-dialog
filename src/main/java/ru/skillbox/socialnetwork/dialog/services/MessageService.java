@@ -36,9 +36,7 @@ public class MessageService {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
         Sort sortSpec = SortUtils.parseSort(sort);
-
         Pageable pageable = PageRequest.of(page, size, sortSpec);
-
         Page<Message> messages = messageRepository
                 .findAllByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
                         currentUserId, recipientId,

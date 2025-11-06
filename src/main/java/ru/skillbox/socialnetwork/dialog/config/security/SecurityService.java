@@ -4,6 +4,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import ru.skillbox.socialnetwork.exception.UserNotAuthenticatedException;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +38,6 @@ public class SecurityService {
 
     public UUID getCurrentUserIdOrThrow() {
         return getCurrentUserIdOptional()
-                .orElseThrow(() -> new RuntimeException("User is not authenticated"));
+                .orElseThrow(UserNotAuthenticatedException::new);
     }
 }

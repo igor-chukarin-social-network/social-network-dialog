@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.exception;
+package ru.skillbox.socialnetwork.dialog.exception;
 
 public class UserNotAuthenticatedException extends RuntimeException {
     public UserNotAuthenticatedException() {

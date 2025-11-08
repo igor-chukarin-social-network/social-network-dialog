@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.exception;
+package ru.skillbox.socialnetwork.dialog.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

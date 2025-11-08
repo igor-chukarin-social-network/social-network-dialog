@@ -13,7 +13,7 @@ import ru.skillbox.socialnetwork.dialog.model.Message;
 import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
 import ru.skillbox.socialnetwork.dialog.repositories.MessageRepository;
 import ru.skillbox.socialnetwork.dialog.responses.GetMessagesRs;
-import ru.skillbox.socialnetwork.utils.SortUtils;
+import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 
 import java.util.List;
 import java.util.UUID;

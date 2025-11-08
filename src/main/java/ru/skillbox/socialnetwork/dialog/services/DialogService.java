@@ -18,12 +18,11 @@ import ru.skillbox.socialnetwork.dialog.responses.GetDialogRs;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
 import ru.skillbox.socialnetwork.dialog.responses.UpdateDialogRs;
-import ru.skillbox.socialnetwork.exception.DialogAccessDeniedException;
-import ru.skillbox.socialnetwork.exception.DialogNotFoundException;
-import ru.skillbox.socialnetwork.utils.SortUtils;
+import ru.skillbox.socialnetwork.dialog.exception.DialogAccessDeniedException;
+import ru.skillbox.socialnetwork.dialog.exception.DialogNotFoundException;
+import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service

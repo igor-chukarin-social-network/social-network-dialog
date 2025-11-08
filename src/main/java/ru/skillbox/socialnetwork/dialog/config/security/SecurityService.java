@@ -4,7 +4,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import ru.skillbox.socialnetwork.exception.UserNotAuthenticatedException;
+import ru.skillbox.socialnetwork.dialog.exception.UserNotAuthenticatedException;
 
 import java.util.Optional;
 import java.util.UUID;

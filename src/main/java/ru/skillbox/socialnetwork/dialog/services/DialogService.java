@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import ru.skillbox.socialnetwork.dialog.config.security.SecurityService;
 import ru.skillbox.socialnetwork.dialog.dtos.DialogDto;
+import ru.skillbox.socialnetwork.dialog.dtos.MessageDto;
 import ru.skillbox.socialnetwork.dialog.dtos.UnreadCountDto;
 import ru.skillbox.socialnetwork.dialog.dtos.UpdateDialogDto;
 import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
@@ -18,12 +19,11 @@ import ru.skillbox.socialnetwork.dialog.responses.GetDialogRs;
 import ru.skillbox.socialnetwork.dialog.responses.GetDialogsRs;
 import ru.skillbox.socialnetwork.dialog.responses.UnreadCountRs;
 import ru.skillbox.socialnetwork.dialog.responses.UpdateDialogRs;
-import ru.skillbox.socialnetwork.exception.DialogAccessDeniedException;
-import ru.skillbox.socialnetwork.exception.DialogNotFoundException;
-import ru.skillbox.socialnetwork.utils.SortUtils;
+import ru.skillbox.socialnetwork.dialog.exception.DialogAccessDeniedException;
+import ru.skillbox.socialnetwork.dialog.exception.DialogNotFoundException;
+import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -60,14 +60,15 @@ public class DialogService {
             dialogRepository.save(dialog);
         }
 
-        UpdateDialogRs updateDialogRs = new UpdateDialogRs();
         UpdateDialogDto updateDialogDto = new UpdateDialogDto();
         updateDialogDto.setMessage("Messages marked as read");
-        updateDialogRs.setData(updateDialogDto);
-        updateDialogRs.setError(null);
-        updateDialogRs.setTimestamp((int) System.currentTimeMillis() / 1000);
-        updateDialogRs.setErrorDescription(null);
-        return updateDialogRs;
+
+        return UpdateDialogRs.builder()
+                .data(updateDialogDto)
+                .error(null)
+                .timestamp((int) System.currentTimeMillis() / 1000)
+                .errorDescription(null)
+                .build();
     }
 
 
@@ -81,16 +82,16 @@ public class DialogService {
 
         List<DialogDto> dialogDtos = dialogsPage.stream().map(this::toDto).toList();
 
-        GetDialogsRs response = new GetDialogsRs();
-        response.setError(null);
-        response.setErrorDescription(null);
-        response.setTimestamp((int) System.currentTimeMillis() / 1000);
-        response.setTotal((int) dialogsPage.getTotalElements());
-        response.setOffset(page);
-        response.setPerPage(size);
-        response.setId(UUID.randomUUID());
-        response.setContent(dialogDtos);
-        return response;
+        return GetDialogsRs.builder()
+                .error(null)
+                .errorDescription(null)
+                .timestamp((int) System.currentTimeMillis() / 1000)
+                .total((int) dialogsPage.getTotalElements())
+                .offset(page)
+                .perPage(size)
+                .id(UUID.randomUUID())
+                .content(dialogDtos)
+                .build();
     }
 
 
@@ -103,12 +104,13 @@ public class DialogService {
 
         UnreadCountDto data = new UnreadCountDto();
         data.setCount(count);
-        UnreadCountRs response = new UnreadCountRs();
-        response.setError(null);
-        response.setTimestamp((int) System.currentTimeMillis() / 1000);
-        response.setData(data);
-        response.setErrorDescription(null);
-        return response;
+
+        return UnreadCountRs.builder()
+                .error(null)
+                .timestamp((int) System.currentTimeMillis() / 1000)
+                .data(data)
+                .errorDescription(null)
+                .build();
     }
 
 
@@ -123,29 +125,29 @@ public class DialogService {
 
         DialogDto dialogDto = toDto(dialog);
 
-        GetDialogRs response = new GetDialogRs();
-        response.setId(UUID.randomUUID());
-        response.setUnreadCount(dialogDto.getUnreadCount());
-        response.setLastMessage(dialogDto.getLastMessage());
-        response.setConversationPartner1(dialogDto.getConversationPartner1());
-        response.setConversationPartner2(dialogDto.getConversationPartner2());
-        return response;
+        return GetDialogRs.builder()
+                .id(UUID.randomUUID())
+                .unreadCount(dialogDto.getUnreadCount())
+                .lastMessage(dialogDto.getLastMessage())
+                .conversationPartner1(dialogDto.getConversationPartner1())
+                .conversationPartner2(dialogDto.getConversationPartner2())
+                .build();
     }
 
 
     public DialogDto toDto(Dialog dialog) {
-        DialogDto dto = new DialogDto();
-        dto.setId(dialog.getId());
-        dto.setUnreadCount(dialog.getUnreadCount());
-        dto.setConversationPartner1(dialog.getConversationPartner1());
-        dto.setConversationPartner2(dialog.getConversationPartner2());
-
+        MessageDto messageDto = null;
         if (dialog.getLastMessage() != null) {
-            dto.setLastMessage(messageService.toDto(dialog.getLastMessage()));
-        } else {
-            dto.setLastMessage(null);
+            messageDto = messageService.toDto(dialog.getLastMessage());
         }
-        return dto;
+
+        return DialogDto.builder()
+                .lastMessage(messageDto)
+                .id(dialog.getId())
+                .unreadCount(dialog.getUnreadCount())
+                .conversationPartner1(dialog.getConversationPartner1())
+                .conversationPartner2(dialog.getConversationPartner2())
+                .build();
     }
 
 

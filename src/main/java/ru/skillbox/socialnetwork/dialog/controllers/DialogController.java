@@ -20,37 +20,42 @@ public class DialogController {
         this.messageService = messageService;
     }
 
+
     @PutMapping("/api/v1/dialogs/{dialogId}")
-    public ResponseEntity<UpdateDialogRs> updateDialog(@PathVariable UUID dialogId) {
-        return ResponseEntity.ok(dialogService.markDialogRead(dialogId));
+    public UpdateDialogRs updateDialog(@PathVariable UUID dialogId) {
+        return dialogService.markDialogRead(dialogId);
     }
 
+
     @GetMapping("/api/v1/dialogs")
-    public ResponseEntity<GetDialogsRs> getDialogs(
+    public GetDialogsRs getDialogs(
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) List<String> sort
     ) {
-        return ResponseEntity.ok(dialogService.getDialogs(page, size, sort));
+        return dialogService.getDialogs(page, size, sort);
     }
+
 
     @GetMapping("/api/v1/dialogs/unread")
-    public ResponseEntity<UnreadCountRs> getUnread() {
-        return ResponseEntity.ok(dialogService.getUnreadCount());
+    public UnreadCountRs getUnread() {
+        return dialogService.getUnreadCount();
     }
+
 
     @GetMapping("/api/v1/dialogs/recipientId/{recipientId}")
-    public ResponseEntity<GetDialogRs> getDialogByRecipientId(@PathVariable UUID recipientId) {
-        return ResponseEntity.ok(dialogService.getDialogByRecipientId(recipientId));
+    public GetDialogRs getDialogByRecipientId(@PathVariable UUID recipientId) {
+        return dialogService.getDialogByRecipientId(recipientId);
     }
 
+
     @GetMapping("/api/v1/dialogs/messages")
-    public ResponseEntity<GetMessagesRs> getMessages(
+    public GetMessagesRs getMessages(
             @RequestParam UUID recipientId,
             @RequestParam(defaultValue = "0") Integer page,
             @RequestParam(defaultValue = "10") Integer size,
             @RequestParam(required = false) List<String> sort
     ) {
-        return ResponseEntity.ok(messageService.getMessages(recipientId, page, size, sort));
+        return messageService.getMessages(recipientId, page, size, sort);
     }
 }

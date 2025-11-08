@@ -13,7 +13,7 @@ import ru.skillbox.socialnetwork.dialog.model.Message;
 import ru.skillbox.socialnetwork.dialog.repositories.DialogRepository;
 import ru.skillbox.socialnetwork.dialog.repositories.MessageRepository;
 import ru.skillbox.socialnetwork.dialog.responses.GetMessagesRs;
-import ru.skillbox.socialnetwork.utils.SortUtils;
+import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -46,34 +46,34 @@ public class MessageService {
 
         List<MessageDto> messageDtos = messages.stream().map(this::toDto).toList();
 
-        GetMessagesRs response = new GetMessagesRs();
-        response.setError(null);
-        response.setErrorDescription(null);
-        response.setTimestamp((int) System.currentTimeMillis() / 1000);
-        response.setTotal((int) messages.getTotalElements());
-        response.setTotalPages((int) messages.getTotalElements());
-        response.setPerPage(size);
-        response.setOffset(page);
-        response.setUnreadCount((int) messages.stream()
-                .filter(m -> m.getReadStatus() == ReadStatus.SENT)
-                .count());
-        response.setContent(messageDtos);
-        return response;
+        return GetMessagesRs.builder()
+                .error(null)
+                .errorDescription(null)
+                .timestamp((int) System.currentTimeMillis() / 1000)
+                .total((int) messages.getTotalElements())
+                .totalPages((int) messages.getTotalElements())
+                .perPage(size)
+                .offset(page)
+                .unreadCount((int) messages.stream()
+                    .filter(m -> m.getReadStatus() == ReadStatus.SENT)
+                    .count())
+                .content(messageDtos)
+                .build();
     }
 
 
     public MessageDto toDto(Message message) {
-        MessageDto dto = new MessageDto();
-        dto.setId(message.getId());
-        dto.setDialogId(message.getDialog().getId());
-        dto.setTime(message.getTime());
-        dto.setMessageText(message.getMessageText());
-        dto.setConversationPartner1(message.getConversationPartner1());
-        dto.setConversationPartner2(message.getConversationPartner2());
-        dto.setReadStatus(message.getReadStatus());
-        dto.setStubDate(message.getStubDate());
-        dto.setDate(message.getDate());
-        return dto;
+        return MessageDto.builder()
+                .id(message.getId())
+                .dialogId(message.getDialog().getId())
+                .time(message.getTime())
+                .messageText(message.getMessageText())
+                .conversationPartner1(message.getConversationPartner1())
+                .conversationPartner2(message.getConversationPartner2())
+                .readStatus(message.getReadStatus())
+                .stubDate(message.getStubDate())
+                .date(message.getDate())
+                .build();
     }
 
 

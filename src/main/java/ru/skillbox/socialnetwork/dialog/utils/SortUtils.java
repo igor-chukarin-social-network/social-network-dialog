@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.utils;
+package ru.skillbox.socialnetwork.dialog.utils;
 
 import org.springframework.data.domain.Sort;
 

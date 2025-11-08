@@ -1,4 +1,4 @@
-package ru.skillbox.socialnetwork.exception;
+package ru.skillbox.socialnetwork.dialog.exception;
 
 import java.util.UUID;
 

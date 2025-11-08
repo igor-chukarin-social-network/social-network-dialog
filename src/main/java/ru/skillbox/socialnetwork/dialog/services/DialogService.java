@@ -64,11 +64,11 @@ public class DialogService {
         updateDialogDto.setMessage("Messages marked as read");
 
         return UpdateDialogRs.builder()
-                        .data(updateDialogDto)
-                        .error(null)
-                        .timestamp((int) System.currentTimeMillis() / 1000)
-                        .errorDescription(null)
-                        .build();
+                .data(updateDialogDto)
+                .error(null)
+                .timestamp((int) System.currentTimeMillis() / 1000)
+                .errorDescription(null)
+                .build();
     }
 
 
@@ -126,12 +126,12 @@ public class DialogService {
         DialogDto dialogDto = toDto(dialog);
 
         return GetDialogRs.builder()
-                        .id(UUID.randomUUID())
-                        .unreadCount(dialogDto.getUnreadCount())
-                        .lastMessage(dialogDto.getLastMessage())
-                        .conversationPartner1(dialogDto.getConversationPartner1())
-                        .conversationPartner2(dialogDto.getConversationPartner2())
-                        .build();
+                .id(UUID.randomUUID())
+                .unreadCount(dialogDto.getUnreadCount())
+                .lastMessage(dialogDto.getLastMessage())
+                .conversationPartner1(dialogDto.getConversationPartner1())
+                .conversationPartner2(dialogDto.getConversationPartner2())
+                .build();
     }
 
 
@@ -142,12 +142,12 @@ public class DialogService {
         }
 
         return DialogDto.builder()
-                        .lastMessage(messageDto)
-                        .id(dialog.getId())
-                        .unreadCount(dialog.getUnreadCount())
-                        .conversationPartner1(dialog.getConversationPartner1())
-                        .conversationPartner2(dialog.getConversationPartner2())
-                        .build();
+                .lastMessage(messageDto)
+                .id(dialog.getId())
+                .unreadCount(dialog.getUnreadCount())
+                .conversationPartner1(dialog.getConversationPartner1())
+                .conversationPartner2(dialog.getConversationPartner2())
+                .build();
     }
 
 

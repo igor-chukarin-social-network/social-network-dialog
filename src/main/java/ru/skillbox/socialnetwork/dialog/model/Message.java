@@ -1,6 +1,7 @@
 package ru.skillbox.socialnetwork.dialog.model;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
 
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Data
+@Builder
 public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

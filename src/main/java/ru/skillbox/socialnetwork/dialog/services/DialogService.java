@@ -51,7 +51,7 @@ public class DialogService {
             throw new DialogAccessDeniedException(dialogId, currentUserId);
         }
 
-        List<Message> messagesToBeMarkedRead = messageRepository.findAllByDialog_IdAndReadStatus(dialogId, ReadStatus.SENT);
+        List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
         if (!messagesToBeMarkedRead.isEmpty()) {
             messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));

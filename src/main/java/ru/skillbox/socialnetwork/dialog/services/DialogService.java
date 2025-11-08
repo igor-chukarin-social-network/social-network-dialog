@@ -78,7 +78,7 @@ public class DialogService {
         Sort sortSpec = SortUtils.parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
-        Page<Dialog> dialogsPage = dialogRepository.findDialogsByUserId(currentUserId, pageable);
+        Page<Dialog> dialogsPage = dialogRepository.findAllByUserId(currentUserId, pageable);
 
         List<DialogDto> dialogDtos = dialogsPage.stream().map(this::toDto).toList();
 

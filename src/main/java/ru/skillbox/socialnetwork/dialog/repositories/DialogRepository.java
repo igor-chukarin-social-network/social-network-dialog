@@ -18,7 +18,7 @@ public interface DialogRepository extends JpaRepository<Dialog, UUID> {
             WHERE d.conversationPartner1 = :userId
                OR d.conversationPartner2 = :userId
             """)
-    Page<Dialog> findDialogsByUserId(
+    Page<Dialog> findAllByUserId(
             @Param("userId") UUID userId,
             Pageable pageable
     );
@@ -26,8 +26,8 @@ public interface DialogRepository extends JpaRepository<Dialog, UUID> {
 
     @Query("""
             SELECT d FROM Dialog d
-            WHERE d.conversationPartner1 = :partner1 AND d.conversationPartner2 = :partner2
-               OR d.conversationPartner1 = :partner2 AND d.conversationPartner2 = :partner1
+            WHERE (d.conversationPartner1 = :partner1 AND d.conversationPartner2 = :partner2)
+               OR (d.conversationPartner1 = :partner2 AND d.conversationPartner2 = :partner1)
             """)
     Optional<Dialog> findByConversationPartners(
             @Param("partner1") UUID partner1,

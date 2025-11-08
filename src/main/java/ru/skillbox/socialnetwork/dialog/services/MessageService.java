@@ -78,20 +78,20 @@ public class MessageService {
 
 
     public Message toEntity(MessageDto dto) {
+        Message message = new Message();
+        message.setId(dto.getId());
 
         Dialog dialog = dialogRepository.findById(dto.getDialogId())
                 .orElseThrow(() -> new IllegalArgumentException("Dialog not found with id: " + dto.getDialogId()));
 
-        return Message.builder()
-                .id(dto.getId())
-                .dialog(dialog)
-                .time(dto.getTime())
-                .messageText(dto.getMessageText())
-                .conversationPartner1(dto.getConversationPartner1())
-                .conversationPartner2(dto.getConversationPartner2())
-                .readStatus(dto.getReadStatus())
-                .stubDate(dto.getStubDate())
-                .date(dto.getDate())
-                .build();
+        message.setDialog(dialog);
+        message.setTime(dto.getTime());
+        message.setMessageText(dto.getMessageText());
+        message.setConversationPartner1(dto.getConversationPartner1());
+        message.setConversationPartner2(dto.getConversationPartner2());
+        message.setReadStatus(dto.getReadStatus());
+        message.setStubDate(dto.getStubDate());
+        message.setDate(dto.getDate());
+        return message;
     }
 }

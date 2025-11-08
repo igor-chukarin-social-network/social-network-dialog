@@ -38,11 +38,7 @@ public class MessageService {
         Sort sortSpec = SortUtils.parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortSpec);
         Page<Message> messages = messageRepository
-                .findAllByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
-                        currentUserId, recipientId,
-                        recipientId, currentUserId,
-                        pageable
-                );
+                .findAllByConversationPartners(currentUserId, recipientId, pageable);
 
         List<MessageDto> messageDtos = messages.stream().map(this::toDto).toList();
 

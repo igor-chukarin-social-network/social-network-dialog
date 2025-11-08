@@ -51,7 +51,7 @@ public class DialogService {
             throw new DialogAccessDeniedException(dialogId, currentUserId);
         }
 
-        List<Message> messagesToBeMarkedRead = messageRepository.findAllByDialog_IdAndReadStatus(dialogId, ReadStatus.SENT);
+        List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
         if (!messagesToBeMarkedRead.isEmpty()) {
             messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
@@ -78,7 +78,7 @@ public class DialogService {
         Sort sortSpec = SortUtils.parseSort(sort);
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
-        Page<Dialog> dialogsPage = dialogRepository.findDialogsByCurrentUserId(currentUserId, pageable);
+        Page<Dialog> dialogsPage = dialogRepository.findAllByUserId(currentUserId, pageable);
 
         List<DialogDto> dialogDtos = dialogsPage.stream().map(this::toDto).toList();
 
@@ -97,8 +97,7 @@ public class DialogService {
 
     public UnreadCountRs getUnreadCount() {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
-        long countLong = dialogRepository
-                .countByConversationPartner1OrConversationPartner2AndUnreadCountGreaterThan(currentUserId, currentUserId, 0);
+        long countLong = dialogRepository.countDialogsByUserIdAndUnreadCountGreaterThan(currentUserId, 0);
 
         int count = countLong > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) countLong;
 
@@ -118,10 +117,8 @@ public class DialogService {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
         Dialog dialog = dialogRepository
-                .findByConversationPartner1AndConversationPartner2OrConversationPartner1AndConversationPartner2(
-                        currentUserId, recipientId,
-                        recipientId, currentUserId
-                ).orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
+                .findByConversationPartners(currentUserId, recipientId)
+                .orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
 
         DialogDto dialogDto = toDto(dialog);
 

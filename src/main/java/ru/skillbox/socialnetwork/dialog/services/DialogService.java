@@ -56,6 +56,7 @@ public class DialogService {
         // logging
         // kafka events
         // tests
+        // messages sortSpec fix
 
         List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));

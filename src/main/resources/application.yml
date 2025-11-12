@@ -18,6 +18,9 @@ spring:
     show-sql: true
 
 eureka:
+  instance:
+    leaseRenewalIntervalInSeconds: 30
+    leaseExpirationDurationInSeconds: 90
   client:
     service-url:
       defaultZone: http://ms-eureka:8761/eureka/

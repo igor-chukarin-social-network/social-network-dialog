@@ -51,6 +51,12 @@ public class DialogService {
             throw new DialogAccessDeniedException(dialogId, currentUserId);
         }
 
+        //TODO:
+        // mark read only those who belong to another user, by last message
+        // logging
+        // kafka events
+        // tests
+
         List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
         if (!messagesToBeMarkedRead.isEmpty()) {

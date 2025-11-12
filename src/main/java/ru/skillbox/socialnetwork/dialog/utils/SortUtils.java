@@ -1,9 +1,11 @@
 package ru.skillbox.socialnetwork.dialog.utils;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 
 import java.util.List;
 
+@Slf4j
 public class SortUtils {
 
     private SortUtils() {}
@@ -21,7 +23,7 @@ public class SortUtils {
                     : Sort.Direction.ASC;
             return new Sort.Order(direction, property);
         }).toList();
-
+        log.debug("Parsed sort = {}", orders);
         return Sort.by(orders);
     }
 }

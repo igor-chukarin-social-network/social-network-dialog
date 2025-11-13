@@ -32,7 +32,7 @@ authentication:
 
 logging:
   level:
-    root: DEBUG
+    ru.skillbox.socialnetwork.dialog.utils: DEBUG
 
 websocket:
   endpoint: /ws

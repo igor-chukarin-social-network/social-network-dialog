@@ -15,15 +15,26 @@ public class SortUtils {
             return Sort.by("id").ascending();
         }
 
-        List<Sort.Order> orders = sort.stream().map(s -> {
-            String[] parts = s.split(",");
-            String property = parts[0];
-            Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
+        Sort result;
+        if (sort.size() == 2 && !sort.get(0).contains(",") && !sort.get(1).contains(",")) {
+            String property = sort.get(0);
+            Sort.Direction direction = sort.get(1).equalsIgnoreCase("desc")
                     ? Sort.Direction.DESC
                     : Sort.Direction.ASC;
-            return new Sort.Order(direction, property);
-        }).toList();
-        log.debug("Parsed sort = {}", orders);
-        return Sort.by(orders);
+            result = Sort.by(new Sort.Order(direction, property));
+        } else {
+            List<Sort.Order> orders = sort.stream().map(s -> {
+                String[] parts = s.split(",");
+                String property = parts[0];
+                Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
+                return new Sort.Order(direction, property);
+            }).toList();
+            result = Sort.by(orders);
+        }
+
+        log.debug("Parsed sort = {}", result);
+        return result;
     }
 }

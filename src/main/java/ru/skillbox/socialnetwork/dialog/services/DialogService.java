@@ -51,13 +51,6 @@ public class DialogService {
             throw new DialogAccessDeniedException(dialogId, currentUserId);
         }
 
-        //TODO:
-        // mark read only those who belong to another user, by last message
-        // logging
-        // kafka events
-        // tests
-        // messages sortSpec fix
-
         List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
         if (!messagesToBeMarkedRead.isEmpty()) {
@@ -123,9 +116,14 @@ public class DialogService {
     public GetDialogRs getDialogByRecipientId(UUID recipientId) {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
-        Dialog dialog = dialogRepository
-                .findByConversationPartners(currentUserId, recipientId)
-                .orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
+        Dialog dialog = dialogRepository.findByConversationPartners(currentUserId, recipientId)
+                .orElseGet(() -> {
+                    Dialog newDialog = new Dialog();
+                    newDialog.setConversationPartner1(currentUserId);
+                    newDialog.setConversationPartner2(recipientId);
+                    newDialog.setUnreadCount(0);
+                    return dialogRepository.save(newDialog);
+                });
 
         DialogDto dialogDto = toDto(dialog);
 

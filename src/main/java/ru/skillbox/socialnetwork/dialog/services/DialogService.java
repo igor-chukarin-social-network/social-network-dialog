@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.dialog.services;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,7 @@ import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class DialogService {
 
@@ -50,13 +52,6 @@ public class DialogService {
             !dialog.getConversationPartner2().equals(currentUserId)) {
             throw new DialogAccessDeniedException(dialogId, currentUserId);
         }
-
-        //TODO:
-        // mark read only those who belong to another user, by last message
-        // logging
-        // kafka events
-        // tests
-        // messages sortSpec fix
 
         List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
@@ -123,9 +118,15 @@ public class DialogService {
     public GetDialogRs getDialogByRecipientId(UUID recipientId) {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
 
-        Dialog dialog = dialogRepository
-                .findByConversationPartners(currentUserId, recipientId)
-                .orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
+        Dialog dialog = dialogRepository.findByConversationPartners(currentUserId, recipientId)
+                .orElseGet(() -> {
+                    log.info("Dialog between users {} and {} not found. Creating new one.", currentUserId, recipientId);
+                    Dialog newDialog = new Dialog();
+                    newDialog.setConversationPartner1(currentUserId);
+                    newDialog.setConversationPartner2(recipientId);
+                    newDialog.setUnreadCount(0);
+                    return dialogRepository.save(newDialog);
+                });
 
         DialogDto dialogDto = toDto(dialog);
 

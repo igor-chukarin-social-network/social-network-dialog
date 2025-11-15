@@ -1,5 +1,6 @@
 package ru.skillbox.socialnetwork.dialog.services;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +27,7 @@ import ru.skillbox.socialnetwork.dialog.utils.SortUtils;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class DialogService {
 
@@ -118,6 +120,7 @@ public class DialogService {
 
         Dialog dialog = dialogRepository.findByConversationPartners(currentUserId, recipientId)
                 .orElseGet(() -> {
+                    log.info("Dialog between users {} and {} not found. Creating new one.", currentUserId, recipientId);
                     Dialog newDialog = new Dialog();
                     newDialog.setConversationPartner1(currentUserId);
                     newDialog.setConversationPartner2(recipientId);

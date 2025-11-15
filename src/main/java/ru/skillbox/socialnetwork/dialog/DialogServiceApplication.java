@@ -14,5 +14,4 @@ public class DialogServiceApplication {
     // logging
     // kafka events
     // tests
-    // messages sortSpec fix
 }

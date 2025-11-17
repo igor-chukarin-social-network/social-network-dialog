@@ -44,16 +44,18 @@ public class DialogService {
     }
 
 
-    public UpdateDialogRs markDialogRead(UUID dialogId) {
-        Dialog dialog = dialogRepository.findById(dialogId)
-                .orElseThrow(() -> new DialogNotFoundException(dialogId));
+    public UpdateDialogRs markDialogRead(UUID recipientId) {
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
+        Dialog dialog = dialogRepository
+                .findByConversationPartners(currentUserId, recipientId)
+                .orElseThrow(() -> new DialogNotFoundException(currentUserId, recipientId));
+
         if (!dialog.getConversationPartner1().equals(currentUserId) &&
             !dialog.getConversationPartner2().equals(currentUserId)) {
-            throw new DialogAccessDeniedException(dialogId, currentUserId);
+            throw new DialogAccessDeniedException(recipientId, currentUserId);
         }
 
-        List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(dialogId, ReadStatus.SENT);
+        List<Message> messagesToBeMarkedRead = messageRepository.findMessagesByDialogIdAndStatus(recipientId, ReadStatus.SENT);
         messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));
         if (!messagesToBeMarkedRead.isEmpty()) {
             messagesToBeMarkedRead.forEach(message -> message.setReadStatus(ReadStatus.READ));

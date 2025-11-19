@@ -7,10 +7,8 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
-import ru.skillbox.socialnetwork.dialog.config.security.SecurityService;
 
 import java.io.IOException;
-import java.util.UUID;
 
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
@@ -18,22 +16,26 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final SessionRegistry sessionRegistry;
-    private final SecurityService securityService;
 
-    public ChatWebSocketHandler(SessionRegistry sessionRegistry, SecurityService securityService) {
+    public ChatWebSocketHandler(SessionRegistry sessionRegistry) {
         this.sessionRegistry = sessionRegistry;
-        this.securityService = securityService;
     }
 
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        String userId = getUserId(session);
-
-        sessionRegistry.addSession(userId, session);
-
-        System.out.println("User connected " + userId);
+        String token = extractToken(session);
+        System.out.println("WebSocket connection established with token: " + token);
     }
+
+    private String extractToken(WebSocketSession session) {
+        String header = session.getHandshakeHeaders().getFirst("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            return header.substring(7);
+        }
+        return null;
+    }
+
 
 
     @Override
@@ -41,6 +43,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         JsonNode json = objectMapper.readTree(message.getPayload());
         String type = json.get("type").asText();
         String recipientId = json.get("recipientId").asText();
+
 
         if ("MESSAGE".equals(type)) {
             sendToUser(recipientId, message.getPayload());
@@ -57,14 +60,6 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        String userId = getUserId(session);
-        sessionRegistry.removeSession(userId);
-        System.out.println("User disconnected: " + userId);
-    }
 
-
-    private String getUserId(WebSocketSession session) {
-        UUID currentUserId = securityService.getCurrentUserIdOrThrow();
-        return currentUserId.toString();
     }
 }

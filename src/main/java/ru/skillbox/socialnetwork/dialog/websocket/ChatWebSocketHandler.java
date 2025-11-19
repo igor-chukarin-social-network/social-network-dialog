@@ -24,7 +24,8 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        System.out.println("CONNECTION ESTABLISHED");
+        String userId = (String) session.getAttributes().get("userId");
+        System.out.println("CONNECTION ESTABLISHED: " + userId);
     }
 
 

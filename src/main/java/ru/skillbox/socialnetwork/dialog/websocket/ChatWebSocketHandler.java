@@ -18,11 +18,9 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final SessionRegistry sessionRegistry;
-    private final SecurityService securityService;
 
-    public ChatWebSocketHandler(SessionRegistry sessionRegistry, SecurityService securityService) {
+    public ChatWebSocketHandler(SessionRegistry sessionRegistry) {
         this.sessionRegistry = sessionRegistry;
-        this.securityService = securityService;
     }
 
 

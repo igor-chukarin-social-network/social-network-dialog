@@ -2,7 +2,7 @@ package ru.skillbox.socialnetwork.dialog.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.*;
-import ru.skillbox.socialnetwork.dialog.controllers.ChatWebSocketHandler;
+import ru.skillbox.socialnetwork.dialog.websocket.ChatWebSocketHandler;
 
 @Configuration
 @EnableWebSocket

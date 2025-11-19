@@ -39,7 +39,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
 
         if (true) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
-            return false;
+            return true;
         }
 
         UUID userId = jwtService.extractUserId(token);

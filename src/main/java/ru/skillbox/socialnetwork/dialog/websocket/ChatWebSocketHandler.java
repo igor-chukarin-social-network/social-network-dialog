@@ -24,30 +24,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        String token = extractToken(session);
-        System.out.println("WebSocket connection established with token: " + token);
     }
-
-    private String extractToken(WebSocketSession session) {
-        String cookieHeader = session.getHandshakeHeaders().getFirst("Cookie");
-
-        if (cookieHeader == null) {
-            return null;
-        }
-
-        String[] cookies = cookieHeader.split(";");
-
-        for (String cookie : cookies) {
-            cookie = cookie.trim();
-            if (cookie.startsWith("jwt=")) {
-                return cookie.substring(4);
-            }
-        }
-
-        return null;
-    }
-
-
 
 
     @Override

@@ -24,31 +24,18 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
+        System.out.println("CONNECTION ESTABLISHED");
     }
 
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        JsonNode json = objectMapper.readTree(message.getPayload());
-        String type = json.get("type").asText();
-        String recipientId = json.get("recipientId").asText();
-
-
-        if ("MESSAGE".equals(type)) {
-            sendToUser(recipientId, message.getPayload());
-        }
-    }
-
-    private void sendToUser(String userId, String payload) throws IOException {
-        WebSocketSession ws = sessionRegistry.getSession(userId);
-        if (ws != null && ws.isOpen()) {
-            ws.sendMessage(new TextMessage(payload));
-        }
+        System.out.println("MESSAGE");
     }
 
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-
+        System.out.println("CONNECTION CLOSED");
     }
 }

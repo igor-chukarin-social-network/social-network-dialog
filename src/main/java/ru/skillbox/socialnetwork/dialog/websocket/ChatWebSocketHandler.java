@@ -29,12 +29,24 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
     }
 
     private String extractToken(WebSocketSession session) {
-        String header = session.getHandshakeHeaders().getFirst("Authorization");
-        if (header != null && header.startsWith("Bearer ")) {
-            return header.substring(7);
+        String cookieHeader = session.getHandshakeHeaders().getFirst("Cookie");
+
+        if (cookieHeader == null) {
+            return null;
         }
+
+        String[] cookies = cookieHeader.split(";");
+
+        for (String cookie : cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith("jwt=")) {
+                return cookie.substring(4);
+            }
+        }
+
         return null;
     }
+
 
 
 

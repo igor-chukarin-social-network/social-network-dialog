@@ -30,6 +30,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
             WebSocketHandler wsHandler,
             Map<String, Object> attributes) throws Exception {
 
+
         if (!(request instanceof ServletServerHttpRequest servletRequest)) {
             return true;
         }
@@ -37,16 +38,20 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
         HttpServletRequest httpRequest = servletRequest.getServletRequest();
         String token = extractTokenFromCookies(httpRequest.getCookies());
 
-        if (true) {
+        boolean isValid = true; //!jwtService.isValid(token)
+
+        if (token == null || !isValid) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
-            return true;
+            return false;
         }
 
+        // 2. получаем userId из токена
         UUID userId = jwtService.extractUserId(token);
-        System.out.println("USER ID FROM TOKEN: " + userId);
 
+        // 3. кладём userId в WebSocket session attributes
         attributes.put("userId", userId.toString());
 
+        // 4. кладём Principal, чтобы работало session.getPrincipal()
         attributes.put("principal", (Principal) () -> userId.toString());
 
         return true;

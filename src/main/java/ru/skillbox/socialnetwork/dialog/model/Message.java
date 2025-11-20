@@ -25,6 +25,7 @@ public class Message {
 
     @Enumerated(EnumType.STRING)
     ReadStatus readStatus;
+
     Boolean stubDate;
     String date;
 }

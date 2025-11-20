@@ -7,6 +7,7 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
+import ru.skillbox.socialnetwork.dialog.services.MessageService;
 
 import java.io.IOException;
 
@@ -14,11 +15,13 @@ import java.io.IOException;
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-
     private final SessionRegistry sessionRegistry;
+    private final MessageService messageService;
 
-    public ChatWebSocketHandler(SessionRegistry sessionRegistry) {
+    public ChatWebSocketHandler(SessionRegistry sessionRegistry,
+                                MessageService messageService) {
         this.sessionRegistry = sessionRegistry;
+        this.messageService = messageService;
     }
 
 
@@ -42,6 +45,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
         if ("MESSAGE".equals(type)) {
             sendToUser(recipientId, message.getPayload());
+            messageService.saveMessage(json);
+        }
+    }
+
+
+    private void sendToUser(String userId, String payload) throws IOException {
+        WebSocketSession session = sessionRegistry.getSession(userId);
+        if (session != null && session.isOpen()) {
+            session.sendMessage(new TextMessage(payload));
         }
     }
 
@@ -53,13 +65,5 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         sessionRegistry.removeSession(userId);
 
         System.out.println("User disconnected: " + userId);
-    }
-
-
-    private void sendToUser(String userId, String payload) throws IOException {
-        WebSocketSession session = sessionRegistry.getSession(userId);
-        if (session != null && session.isOpen()) {
-            session.sendMessage(new TextMessage(payload));
-        }
     }
 }

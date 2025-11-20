@@ -116,7 +116,7 @@ public class MessageService {
         String messageText = data.get("messageText").asText();
 
         String readStatusStr = data.get("readStatus").asText();
-        ReadStatus readStatus = ReadStatus.valueOf(readStatusStr.toUpperCase());
+        ReadStatus readStatus = ReadStatus.SENT;
 
         Message message = new Message();
         message.setDialog(dialogRepository.findById(dialogId)

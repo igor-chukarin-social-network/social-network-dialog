@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import ru.skillbox.socialnetwork.dialog.dtos.MessageDto;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -19,4 +21,7 @@ public class Dialog {
     @OneToOne
     @JoinColumn(name = "last_message_id")
     Message lastMessage;
+
+    @OneToMany(mappedBy = "dialog", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Message> messages = new ArrayList<>();
 }

@@ -30,8 +30,4 @@ public class Message {
 
     Boolean stubDate;
     String date;
-
-    @OneToMany(mappedBy = "dialog", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Message> messages = new ArrayList<>();
-
 }

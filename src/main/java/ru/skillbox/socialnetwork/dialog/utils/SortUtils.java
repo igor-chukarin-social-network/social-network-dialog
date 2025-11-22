@@ -12,7 +12,6 @@ public class SortUtils {
 
     public static Sort parseSort(List<String> sort) {
         if (sort == null || sort.isEmpty()) {
-            System.out.println("FIRST CASE");
             return Sort.by("id").ascending();
         }
 
@@ -21,12 +20,10 @@ public class SortUtils {
                 .toList();
 
         if (cleaned.isEmpty()) {
-            System.out.println("SECOND CASE");
             return Sort.by("id").ascending();
         }
 
         if (cleaned.size() == 2 && !cleaned.get(0).contains(",") && !cleaned.get(1).contains(",")) {
-            System.out.println("THIRD CASE");
             String property = cleaned.get(0);
             Sort.Direction direction = cleaned.get(1).equalsIgnoreCase("desc")
                     ? Sort.Direction.DESC
@@ -34,10 +31,10 @@ public class SortUtils {
             return Sort.by(new Sort.Order(direction, property));
         }
 
-        System.out.println("FOURTH CASE");
         List<Sort.Order> orders = cleaned.stream().map(s -> {
             String[] parts = s.split(",");
             String property = parts[0];
+            // the direction is switched to match the expectations of frontend
             Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;

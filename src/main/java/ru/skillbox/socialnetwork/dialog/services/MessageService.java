@@ -71,6 +71,7 @@ public class MessageService {
                 .findById(message.getDialog().getId())
                 .orElseThrow(() -> new DialogNotFoundException(message.getDialog().getId()));
         dialog.setLastMessage(message);
+        dialogRepository.save(dialog);
         messageRepository.save(message);
     }
 

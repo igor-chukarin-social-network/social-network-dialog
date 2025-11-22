@@ -11,7 +11,5 @@ public class DialogServiceApplication {
 	}
     //TODO:
     // mark read only those who belong to another user, by last message
-    // logging
-    // kafka events
-    // tests
+    // fix the problem with message order
 }

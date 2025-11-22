@@ -20,6 +20,7 @@ public class SortUtils {
                 .toList();
 
         if (cleaned.isEmpty()) {
+            System.out.println("FIRST CASE");
             return Sort.by("id").ascending();
         }
 

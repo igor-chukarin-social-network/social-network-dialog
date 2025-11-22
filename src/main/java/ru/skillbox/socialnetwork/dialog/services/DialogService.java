@@ -48,6 +48,16 @@ public class DialogService {
         Dialog dialog = dialogRepository.findById(dialogId)
                 .orElseThrow(() -> new DialogNotFoundException(dialogId));
         UUID currentUserId = securityService.getCurrentUserIdOrThrow();
+
+        if (dialog.getLastMessage() != null && dialog.getLastMessage().getConversationPartner1().equals(currentUserId)) {
+            return UpdateDialogRs.builder()
+                    .data(new UpdateDialogDto("No messages to mark as read"))
+                    .error(null)
+                    .timestamp((int) System.currentTimeMillis() / 1000)
+                    .errorDescription(null)
+                    .build();
+        }
+
         if (!dialog.getConversationPartner1().equals(currentUserId) &&
             !dialog.getConversationPartner2().equals(currentUserId)) {
             throw new DialogAccessDeniedException(dialogId, currentUserId);

@@ -11,5 +11,5 @@ public class DialogServiceApplication {
 	}
     //TODO:
     // mark read only those who belong to another user, by last message
-    // fix the problem with message order
+    // first it shows wrong order, then correct one
 }

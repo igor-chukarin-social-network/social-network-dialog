@@ -5,6 +5,8 @@ import lombok.Data;
 import ru.skillbox.socialnetwork.dialog.enums.ReadStatus;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -28,4 +30,8 @@ public class Message {
 
     Boolean stubDate;
     String date;
+
+    @OneToMany(mappedBy = "dialog", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Message> messages = new ArrayList<>();
+
 }

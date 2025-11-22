@@ -67,6 +67,10 @@ public class MessageService {
 
     public void saveMessage(JsonNode jsonMessage) {
         Message message = JsonToEntity(jsonMessage);
+        Dialog dialog = dialogRepository
+                .findById(message.getDialog().getId())
+                .orElseThrow(() -> new DialogNotFoundException(message.getDialog().getId()));
+        dialog.setLastMessage(message);
         messageRepository.save(message);
     }
 
